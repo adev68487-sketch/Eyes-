@@ -1,0 +1,242 @@
+$col-bk8: #0008;
+$sizeAll: 200px;
+$sizeIris: 100px;
+$grid-count: 19;
+$grid-center: floor($grid-count / 2);
+$pers-distance: 650px;
+$pers-depth: 90px;
+$lidFull: path("M0,100s-10,100,100,100,100-100,100-100c0,0,10-100-100-100S0,100,0,100Z");
+$lidHalf: path("M0,100s45,55,100,55,100-55,100-55c0,0-45-55-100-55S0,100,0,100Z");
+$lidQuarter: path("M0,100s45,20,100,20,100-20,100-20c0,0-45-20-100-20S0,100,0,100Z");
+$lidClose: path("M0,100s45,0,100,0,100-0,100-0c0,0-45-0-100-0S0,100,0,100Z");
+
+:root {
+  --vxAngle: 0deg;
+  --vyAngle: 0deg;
+  --vxMove: 0;
+  --vyMove: 0;
+  --vRefAngle: 0deg;
+}
+
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes eyeBlink {
+  0%, 2%, 4%, 100% {
+    clip-path: $lidHalf;
+  }
+  1% {
+    clip-path: $lidClose;
+  }
+  3% {
+    clip-path: $lidQuarter;
+  }
+}
+
+body {
+  background-color: #333;
+  background-image: radial-gradient(
+    circle at center,
+    #000 100px,
+    #333 100%
+  );
+  font-family: Lato;
+}
+
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  @for $i from 0 through ($grid-count - 1) {
+    &:has(.vision__item--c#{$i}:hover) {
+      --vxMove: #{($i - $grid-center) * 1px};
+      --vxAngle: atan(#{($i - $grid-center) * 0.06});
+    }
+    &:has(.vision__item--r#{$i}:hover) {
+      --vyMove: #{($i - $grid-center) * 1px};
+      --vyAngle: atan(#{($grid-center - $i) * 0.06});
+    }
+  }
+  &:has(.vision__item:nth-child(odd):hover) {
+    --vRefAngle: .8deg;
+  }
+}
+
+.vision {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat($grid-count, 1fr);
+  &__item {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+$eyeClosed: '.container:has(.openCb:not(:checked))';
+
+.eye {
+  clip-path: $lidFull;
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $sizeAll;
+  height: $sizeAll;
+  border-radius: 50%;
+  background-color: #fff;
+  perspective: $pers-distance;
+  transition: transform .25s ease, scale .25s ease-out, clip-path .25s ease;
+  transform: translate(var(--vxMove), var(--vyMove));
+  scale: .8;
+  .container:has(.vision:hover) & {
+    scale: 1;
+  }
+  #{$eyeClosed} & {
+    clip-path: $lidHalf;
+  }
+  #{$eyeClosed}:has(.vision:hover) & {
+    animation: eyeBlink 10s ease infinite backwards;
+  }
+  &::before,
+  &::after {
+    position: absolute;
+    border-radius: 50%;
+    content: "";
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  &::before {
+    z-index: 3;
+    box-shadow: inset 0 -30px 50px rgba(16, 16, 8, 0.8), inset 0 -5px 15px rgba(16, 16, 8, 0.8);
+    mix-blend-mode: multiply;
+  }
+  &::after {
+    z-index: 2;
+    opacity: 0.75;
+    background-image: radial-gradient(circle at 45% 45%, #ffe 30%, #222 70%);
+    mix-blend-mode: color-burn;
+  }
+  &__iris {
+    position: relative;
+    z-index: 1;
+    width: $sizeIris;
+    height: $sizeIris;
+    border-radius: 50%;
+    background-image: radial-gradient(
+      circle closest-side at center,
+      #b86e29 45%,
+      #94c7d4 55%,
+      #94c7d4 65%,
+      #58697C 94%,
+      #fff 100%
+    );
+    transition: transform .25s ease;
+    transform: rotateX(var(--vyAngle)) rotateY(var(--vxAngle)) translateZ($pers-depth);
+    mix-blend-mode: multiply;
+    &::before {
+      @include absolute-center;
+      content: "";
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      background: radial-gradient(circle at center, #000 50%, transparent 100%);
+      border-radius: 50%;
+      opacity: .8;
+      filter: blur(3px);
+      transition: transform 0.3s ease;
+      .container:hover & {
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+    }
+  }
+  &__ciliary {
+    @include absolute-center;
+    display: grid;
+    width: 90%;
+    height: 90%;
+    z-index: 1;
+    &--sub {
+      z-index: 2;
+      width: 55%;
+      height: 55%;
+    }
+  }
+  &__ciliaryItem {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(
+      50% 0,
+      calc(50% + 2px) 50%,
+      50% 100%,
+      calc(50% - 2px) 50%
+    );
+    opacity: .3;
+    background-color: $col-bk8;
+    @for $num from 2 through 72 {
+      &:nth-child(#{$num}) {
+        transform: rotateZ(5deg * ($num - 1));
+      }
+    }
+  }
+  &__reflect {
+    --yRef: 12deg;
+    --xRef: -12deg;
+    position: absolute;
+    z-index: 4;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    opacity: .85;
+    background-color: #fff;
+    filter: blur(.5px);
+    transition: transform .2s ease;
+    transform: rotateX(calc(var(--vRefAngle) + var(--yRef))) rotateY(calc(var(--vRefAngle) + var(--xRef))) translateZ($pers-depth);
+    &--sub {
+      --yRef: 20deg;
+      --xRef: -20deg;
+      width: 75px;
+      height: 75px;
+      opacity: .2;
+      filter: blur(1px);
+      background-color: transparent;
+      background-image: linear-gradient(
+        -45deg,
+        #fff,
+        #fff0
+      );
+    }
+    &--tiny {
+      --yRef: 26deg;
+      --xRef: -4deg;
+      width: 8px;
+      height: 8px;
+      opacity: .9;
+    }
+  }
+}
+.text {
+  color: #aaa;
+  @include absolute-center;
+  margin-top: 130px;
+  font-weight: 900;
+  font-size: 18px;
+}
+.open {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: #fff;
+  z-index: 3;
+}

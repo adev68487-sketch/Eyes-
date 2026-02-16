@@ -1,0 +1,20 @@
+.container
+  label.open
+    input.openCb(type='checkbox', checked=true)
+    | full open
+  ul.vision
+    each _, i in Array(361)
+      li.vision__item(class=[
+        `vision__item--r${Math.floor(i / 19)}`,
+        `vision__item--c${i % 19}`,
+      ])
+  .eye
+    .eye__iris
+      each i in [0, 1]
+        ul.eye__ciliary(class=(i ===1)&&'eye__ciliary--sub')
+          each n in Array(72)
+            li.eye__ciliaryItem
+    .eye__reflect
+    .eye__reflect.eye__reflect--sub
+    .eye__reflect.eye__reflect--tiny
+  p.text touch me
